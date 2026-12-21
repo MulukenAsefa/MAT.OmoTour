@@ -3,9 +3,6 @@ dist/
 .env
 .env.*
 !.env.example
-server/.env.example
-*.md
-*.mdx
 npm-debug.log*
 server/uploads/
 *.tsbuildinfo
