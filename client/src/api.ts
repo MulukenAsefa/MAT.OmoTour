@@ -2,10 +2,10 @@ type ApiError = { error?: string };
 
 function unavailableError(response: Response): Error {
   if (response.status === 502 || response.status === 503) {
-    return new Error("The testimonials service is unavailable. Start the API and check the MySQL connection.");
+    return new Error("The testimonials service is unavailable. Start the API and check the PostgreSQL connection.");
   }
   if (response.status >= 500) {
-    return new Error(`The API returned an error (HTTP ${response.status}). Check that the Node API and MySQL are running.`);
+    return new Error(`The API returned an error (HTTP ${response.status}). Check that the Node API and PostgreSQL are running.`);
   }
   return new Error(`The API request failed (HTTP ${response.status}). Please try again.`);
 }

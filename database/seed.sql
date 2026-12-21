@@ -1,6 +1,3 @@
-USE gamo_tourism;
-
--- Starter catalog content. Review coordinates and copy locally before production use.
 INSERT INTO destinations
   (id, name, slug, category, description, region, zone, locality, latitude, longitude, featured, publication_status, main_image)
 VALUES
@@ -43,19 +40,19 @@ VALUES
   (13, 'Arba Minch', 'arba-minch', 'Town & culture',
    'A lively lakeside town and a natural starting point for exploring the region.',
    'South Ethiopia', 'Gamo', 'Arba Minch', 6.0300000, 37.5500000, FALSE, 'published', '/images/destinations/arba-minch.jpg')
-ON DUPLICATE KEY UPDATE
-  name = VALUES(name),
-  slug = VALUES(slug),
-  category = VALUES(category),
-  description = VALUES(description),
-  region = VALUES(region),
-  zone = VALUES(zone),
-  locality = VALUES(locality),
-  latitude = VALUES(latitude),
-  longitude = VALUES(longitude),
-  featured = VALUES(featured),
-  publication_status = VALUES(publication_status),
-  main_image = VALUES(main_image);
+ON CONFLICT (id) DO UPDATE SET
+  name = EXCLUDED.name,
+  slug = EXCLUDED.slug,
+  category = EXCLUDED.category,
+  description = EXCLUDED.description,
+  region = EXCLUDED.region,
+  zone = EXCLUDED.zone,
+  locality = EXCLUDED.locality,
+  latitude = EXCLUDED.latitude,
+  longitude = EXCLUDED.longitude,
+  featured = EXCLUDED.featured,
+  publication_status = EXCLUDED.publication_status,
+  main_image = EXCLUDED.main_image;
 
 INSERT INTO tour_packages
   (id, name, slug, category, short_description, description, duration_days,
@@ -74,10 +71,11 @@ VALUES
    'A considered journey through the region’s lakes, highlands, and living culture.',
    'A four-day starter itinerary. Final daily activities, transportation, accommodation, and inclusions require local confirmation.',
    4, 'Arba Minch', 'Arba Minch', 68683.00, 8, NULL, 'published')
-ON DUPLICATE KEY UPDATE
-  name = VALUES(name),
-  short_description = VALUES(short_description),
-  price_per_person = VALUES(price_per_person);
+ON CONFLICT (id) DO UPDATE SET
+  name = EXCLUDED.name,
+  slug = EXCLUDED.slug,
+  short_description = EXCLUDED.short_description,
+  price_per_person = EXCLUDED.price_per_person;
 
 INSERT INTO tour_package_destinations (package_id, destination_id, sort_order)
 VALUES
@@ -86,4 +84,8 @@ VALUES
   (3, 3, 1),
   (3, 2, 2),
   (3, 1, 3)
-ON DUPLICATE KEY UPDATE sort_order = VALUES(sort_order);
+ON CONFLICT (package_id, destination_id) DO UPDATE SET
+  sort_order = EXCLUDED.sort_order;
+
+SELECT setval(pg_get_serial_sequence('destinations', 'id'), COALESCE(MAX(id), 1), COUNT(*) > 0) FROM destinations;
+SELECT setval(pg_get_serial_sequence('tour_packages', 'id'), COALESCE(MAX(id), 1), COUNT(*) > 0) FROM tour_packages;

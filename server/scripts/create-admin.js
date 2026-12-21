@@ -12,10 +12,10 @@ if (!fullName || !email || !password || password.length < 12 || password === "ch
 
 try {
   const passwordHash = await bcrypt.hash(password, 12);
-  await pool.execute(
+  await pool.query(
     `INSERT INTO users (full_name, email, password_hash, role)
-     VALUES (?, ?, ?, 'admin')
-     ON DUPLICATE KEY UPDATE full_name = VALUES(full_name)`,
+     VALUES ($1, $2, $3, 'admin')
+     ON CONFLICT (email) DO UPDATE SET full_name = EXCLUDED.full_name`,
     [fullName, email, passwordHash],
   );
   console.log(`Admin account ready for ${email}`);

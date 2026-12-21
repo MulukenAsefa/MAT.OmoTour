@@ -27,11 +27,11 @@ export async function requireUser(req, res, next) {
   if (!token) return res.status(401).json({ error: "Please sign in to continue." });
   try {
     const claims = jwt.verify(token, process.env.SESSION_SECRET, { issuer: "gamo-tourism" });
-    const [users] = await pool.execute(
-      "SELECT id, full_name, email, role, account_status FROM users WHERE id = ? LIMIT 1",
+    const { rows } = await pool.query(
+      "SELECT id, full_name, email, role, account_status FROM users WHERE id = $1 LIMIT 1",
       [claims.sub],
     );
-    const user = users[0];
+    const user = rows[0];
     if (!user || user.account_status !== "active") {
       clearSession(res);
       return res.status(401).json({ error: "This account is unavailable." });
