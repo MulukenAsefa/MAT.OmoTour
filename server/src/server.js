@@ -1,6 +1,6 @@
 import "dotenv/config";
 import { randomBytes } from "node:crypto";
-import { mkdirSync } from "node:fs";
+import { existsSync, mkdirSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import express from "express";
@@ -20,7 +20,12 @@ if (!process.env.SESSION_SECRET || process.env.SESSION_SECRET.length < 32) {
 const app = express();
 const port = Number(process.env.PORT || 3001);
 const uploadsDirectory = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../uploads");
+const clientBuildDirectory = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../client/dist");
+const clientIndexPath = path.join(clientBuildDirectory, "index.html");
+const hasClientBuild = existsSync(clientIndexPath);
 mkdirSync(uploadsDirectory, { recursive: true });
+
+if (hasClientBuild) app.use(express.static(clientBuildDirectory));
 
 const testimonialPhotoStorage = multer.diskStorage({
   destination: uploadsDirectory,
@@ -435,6 +440,17 @@ app.get("/api/admin/overview", requireUser, requireRole("admin"), async (_req, r
   }
 });
 
+if (hasClientBuild) {
+  app.get("*", (req, res, next) => {
+    if (req.path === "/api" || req.path.startsWith("/api/") || req.path === "/uploads" || req.path.startsWith("/uploads/")) {
+      return next();
+    }
+    res.sendFile(clientIndexPath, (error) => {
+      if (error) next(error);
+    });
+  });
+}
+
 app.use((error, _req, res, _next) => {
   console.error(error);
   if (error instanceof multer.MulterError) {
@@ -454,5 +470,5 @@ app.use((error, _req, res, _next) => {
 });
 
 app.listen(port, () => {
-  console.log(`Gamo API listening on http://localhost:${port}`);
+  console.log(`Omo Tour listening on port ${port}`);
 });
