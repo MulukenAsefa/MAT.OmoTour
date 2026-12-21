@@ -16,7 +16,9 @@ services:
       - key: SESSION_SECRET
         generateValue: true
       - key: DATABASE_URL
-        sync: false
+        fromDatabase:
+          name: omo-tour-db
+          property: connectionString
       - key: DATABASE_SSL
         value: "true"
       - key: CLIENT_ORIGIN
