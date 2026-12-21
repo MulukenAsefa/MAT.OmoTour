@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: gamo-tourism
+    name: omo-tour
     runtime: node
     plan: free
     region: frankfurt
@@ -23,8 +23,8 @@ services:
         value: ""
 
 databases:
-  - name: gamo-tourism-db
-    databaseName: gamo_db
+  - name: omo-tour-db
+    databaseName: omo_db
     plan: free
     region: frankfurt
-    user: gamo_user
+    user: omo_user
